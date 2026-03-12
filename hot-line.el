@@ -24,6 +24,12 @@
   :type 'number
   :group 'hot-line)
 
+(defvar hot-line--prev-ring-bell-function nil
+  "Previous value of `ring-bell-function' before enabling `hot-line-mode'.")
+
+(defvar hot-line--prev-visible-bell nil
+  "Previous value of `visible-bell' before enabling `hot-line-mode'.")
+
 (defun hot-line--flash ()
   "Flash the modeline with `hot-line-color'."
   (let ((orig-bg (face-background 'mode-line-active)))
@@ -38,8 +44,13 @@
   :global t
   :group 'hot-line
   (if hot-line-mode
-      (setq ring-bell-function #'hot-line--flash)
-    (setq ring-bell-function nil)))
+      (progn
+        (setq hot-line--prev-ring-bell-function ring-bell-function)
+        (setq hot-line--prev-visible-bell visible-bell)
+        (setq visible-bell t)
+        (setq ring-bell-function #'hot-line--flash))
+    (setq ring-bell-function hot-line--prev-ring-bell-function)
+    (setq visible-bell hot-line--prev-visible-bell)))
 
 (provide 'hot-line)
 ;;; hot-line.el ends here

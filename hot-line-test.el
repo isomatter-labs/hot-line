@@ -14,10 +14,27 @@
     (hot-line-mode -1)))
 
 (ert-deftest hot-line-mode-uninstalls-bell-function ()
-  "Disabling the mode should clear `ring-bell-function'."
-  (hot-line-mode 1)
-  (hot-line-mode -1)
-  (should (null ring-bell-function)))
+  "Disabling the mode should restore previous `ring-bell-function'."
+  (let ((prev ring-bell-function))
+    (hot-line-mode 1)
+    (hot-line-mode -1)
+    (should (eq ring-bell-function prev))))
+
+(ert-deftest hot-line-mode-sets-visible-bell ()
+  "Enabling the mode should set `visible-bell' to t."
+  (let ((prev visible-bell))
+    (unwind-protect
+        (progn
+          (hot-line-mode 1)
+          (should (eq visible-bell t)))
+      (hot-line-mode -1))))
+
+(ert-deftest hot-line-mode-restores-visible-bell ()
+  "Disabling the mode should restore previous `visible-bell'."
+  (let ((prev visible-bell))
+    (hot-line-mode 1)
+    (hot-line-mode -1)
+    (should (eq visible-bell prev))))
 
 (ert-deftest hot-line-flash-changes-background ()
   "Flashing should set the modeline to `hot-line-color'."
